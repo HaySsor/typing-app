@@ -20,6 +20,7 @@ const store = useTypingStore();
 const userInput = ref("");
 const inputRef = ref<HTMLInputElement>();
 const letterRefs = ref<(HTMLElement | null)[]>([]);
+let interval: ReturnType<typeof setInterval>;
 
 const letterStatuses = computed(() => {
   return store.sentence.split("").map((char, i) => {
@@ -42,11 +43,13 @@ const cursorPosition = computed(() => {
 });
 
 watch(userInput, (newVal) => {
-  if (newVal.length === 1) {
+  if (newVal.length === 1 && !store.startTime) {
     store.startGame();
+    interval = setInterval(store.tick, 1000);
   }
   if (store.sentence.length > 0 && newVal.length === store.sentence.length) {
     store.finishGame();
+    clearInterval(interval);
   }
 });
 
@@ -54,6 +57,11 @@ defineExpose({
   focusInput() {
     inputRef.value?.focus();
   },
+});
+
+onUnmounted(() => clearInterval(interval));
+onMounted(() => {
+  inputRef.value?.focus();
 });
 </script>
 
@@ -63,12 +71,15 @@ defineExpose({
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  position: relative;
   gap: 20px;
 }
 .sentence-wrapper {
   display: flex;
   flex-wrap: wrap;
   white-space: pre;
+  column-gap: 2px;
+  justify-content: center;
 }
 .letter {
   font-size: 24px;
@@ -94,6 +105,11 @@ defineExpose({
     v-bind("cursorPosition.left + 'px'"),
     v-bind("cursorPosition.top + 'px'")
   );
+}
+.input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
 }
 
 @keyframes blink {

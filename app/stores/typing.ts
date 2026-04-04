@@ -1,8 +1,13 @@
+import { defineStore } from "pinia";
+
 export const useTypingStore = defineStore("typing", () => {
-  const sentence = ref<string>("The quick brown fox jumps over the lazy dog.");
+  const sentence = ref<string>(
+    "On a quiet evening, the little red crab sat beside the glowing screen and typed every word with surprising speed, hoping that each perfect sentence would beat the clock and set a brand new record. The room was silent except for the steady tapping of keys, and with every passing second the pressure grew stronger, forcing the crab to stay focused, ignore mistakes, and keep moving forward without hesitation. ",
+  );
   const startTime = ref<number | null>(null);
   const endTime = ref<number | null>(null);
   const isFinished = ref<boolean>(false);
+  const elapsedSeconds = ref<number>(0);
 
   function startGame() {
     startTime.value = new Date().getTime();
@@ -25,11 +30,17 @@ export const useTypingStore = defineStore("typing", () => {
     isFinished.value = true;
   }
 
+  function tick() {
+    elapsedSeconds.value = (Date.now() - (startTime.value || 0)) / 1000;
+  }
+
   return {
     sentence,
     startTime,
     endTime,
     isFinished,
+    elapsedSeconds,
+    tick,
     startGame,
     finishGame,
     result,

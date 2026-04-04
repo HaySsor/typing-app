@@ -1,4 +1,5 @@
 <template>
+  <Nav />
   <div class="app-wrapper">
     <NuxtRouteAnnouncer />
     <NuxtPage />

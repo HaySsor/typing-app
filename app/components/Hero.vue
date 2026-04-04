@@ -7,13 +7,15 @@
       <span class="cursor">|</span>
     </p>
 
-    <NuxtLink to="/typing" class="cta-button">
+    <VButton :isButton="false" href="/typing" buttonType="primary">
       Start Typing <Icon name="pixelarticons:arrow-right" />
-    </NuxtLink>
+    </VButton>
   </header>
 </template>
 
 <script setup lang="ts">
+import VButton from "./VButton.vue";
+
 const phrases = [
   "You have limited time",
   "Keep writing.",
@@ -65,10 +67,12 @@ onUnmounted(() => clearTimeout(timeout));
   min-height: 100vh;
   gap: 20px;
   font-family: "Pixelify Sans", sans-serif;
+  padding-bottom: 80px;
 
   .title {
     font-size: 5.5rem;
     margin-bottom: 10px;
+    text-align: center;
 
     color: #2b2a2a;
     font-weight: bold;
@@ -89,34 +93,6 @@ onUnmounted(() => clearTimeout(timeout));
     50% {
       opacity: 0;
     }
-  }
-}
-
-.cta-button {
-  margin-top: 20px;
-  padding: 16px 24px 16px 32px;
-  background-color: #4963ff;
-  color: white;
-  text-decoration: none;
-  border-radius: 12px;
-  font-size: 1.4rem;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  position: relative;
-  transition:
-    transform 0.15s ease,
-    box-shadow 0.15s ease;
-  box-shadow:
-    0 6px 0 #2535cc,
-    0 8px 6px rgba(0, 0, 0, 0.4);
-
-  &:hover {
-    transform: translateY(6px);
-    box-shadow:
-      0 0 0 #2535cc,
-      0 2px 4px rgba(0, 0, 0, 0.3),
-      inset 0 3px 6px rgba(0, 0, 0, 0.25);
   }
 }
 </style>

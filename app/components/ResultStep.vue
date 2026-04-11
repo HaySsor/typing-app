@@ -10,7 +10,42 @@
       <ResultBox
         color="#09b288"
         title="Accuracy"
-        :value="Math.round(store.accuracy) + '%'"
+        :value="Math.floor(store.accuracy) + '%'"
+      />
+      <ResultBox
+        color="#b4549c"
+        title="Raw WPM"
+        :value="store.result?.rawWpm"
+      />
+      <ResultBox
+        color="#333"
+        title="Time taken"
+        :value="Math.ceil(store.result?.timeTaken || 0) + 's'"
+      />
+      <ResultBox
+        color="#333"
+        title="Total keystrokes"
+        :value="store.totalKeystrokes"
+      />
+      <ResultBox
+        color="#333"
+        title="Correct keystrokes"
+        :value="store.correctKeystrokes"
+      />
+      <ResultBox
+        color="#333"
+        title="Incorrect keystrokes"
+        :value="store.totalKeystrokes - store.correctKeystrokes"
+      />
+      <ResultBox
+        color="#333"
+        title="Missed keystrokes"
+        :value="store.result?.missed"
+      />
+      <ResultBox
+        color="#333"
+        title="Extra keystrokes"
+        :value="store.result?.extra"
       />
     </div>
   </div>
@@ -27,7 +62,7 @@ const store = useTypingStore();
   flex-direction: column;
   width: 100%;
   height: 100%;
-  gap: 40px;
+  gap: 20px;
 }
 .result-wrapper h3 {
   font-family: "Pixelify Sans", sans-serif;
@@ -36,9 +71,9 @@ const store = useTypingStore();
 }
 
 .results-boxes-wrapper {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(3, 1fr);
   gap: 40px;
 }
 </style>

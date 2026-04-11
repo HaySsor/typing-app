@@ -12,6 +12,9 @@ export const useTypingStore = defineStore("typing", () => {
   const totalKeystrokes = ref<number>(0);
   const correctKeystrokes = ref<number>(0);
 
+  const sentenceWords = computed(() => sentence.value.trim().split(" "));
+  const inputWords = computed(() => userInput.value.split(" "));
+
   function startGame() {
     startTime.value = Date.now();
     elapsedSeconds.value = timeLimit.value;
@@ -22,6 +25,14 @@ export const useTypingStore = defineStore("typing", () => {
     userInput.value = "";
   }
 
+  const isGameFinished = computed(() => {
+    if (inputWords.value.length !== sentenceWords.value.length) return false;
+    const lastInputWord = inputWords.value[inputWords.value.length - 1];
+    const lastSentenceWord =
+      sentenceWords.value[sentenceWords.value.length - 1];
+    return lastInputWord === lastSentenceWord;
+  });
+
   const result = computed(() => {
     if (endTime.value) {
       const timeTaken = timeLimit.value; // przy limicie czasu to zawsze timeLimit
@@ -30,7 +41,16 @@ export const useTypingStore = defineStore("typing", () => {
         .split(" ")
         .filter((w) => w.length > 0).length;
       const wpm = (words / timeTaken) * 60;
-      return { timeTaken, wpm };
+      const rawWpm = totalKeystrokes.value / 5 / (timeTaken / 60);
+      const correct = correctKeystrokes.value;
+      const incorrect = totalKeystrokes.value - correctKeystrokes.value;
+      const missed =
+        sentence.value.length - userInput.value.length > 0
+          ? sentence.value.length - userInput.value.length
+          : 0;
+      const extra = 0;
+
+      return { timeTaken, wpm, rawWpm, correct, incorrect, missed, extra };
     }
     return null;
   });
@@ -69,5 +89,8 @@ export const useTypingStore = defineStore("typing", () => {
     totalKeystrokes,
     correctKeystrokes,
     accuracy,
+    sentenceWords,
+    inputWords,
+    isGameFinished,
   };
 });

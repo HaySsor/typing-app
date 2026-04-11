@@ -20,12 +20,12 @@ defineProps<{
 .result-box {
   display: flex;
   align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  padding: 20px 40px;
+  justify-content: space-between;
+  padding: 20px;
   background-color: white;
   border-left: 3px solid v-bind(color);
   border-radius: 5px;
+  width: 100%;
 }
 .result-box h4 {
   font-family: "Pixelify Sans", sans-serif;

@@ -6,7 +6,7 @@
 
         <TypingStep v-else-if="step === 2" :endGame="() => nextStep(3)" />
 
-        <ResultStep v-else-if="step === 3" />
+        <ResultStep v-else-if="step === 3" :resetGame="resetGame" />
       </Transition>
     </div>
   </div>
@@ -14,6 +14,12 @@
 
 <script setup lang="ts">
 const step = ref(1);
+const store = useTypingStore();
+
+const resetGame = () => {
+  store.resetGame();
+  nextStep(2);
+};
 
 const nextStep = (stepValue: number) => {
   step.value = stepValue;

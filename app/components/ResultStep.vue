@@ -40,18 +40,32 @@
       <ResultBox
         color="#333"
         title="Missed keystrokes"
-        :value="store.result?.missed"
+        :value="store.missedKeystrokes"
       />
       <ResultBox
         color="#333"
         title="Extra keystrokes"
-        :value="store.result?.extra"
+        :value="store.extraKeystrokes"
       />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+const props = defineProps<{
+  resetGame: () => void;
+}>();
+
+const handlerReset = (e: KeyboardEvent) => {
+  if (e.shiftKey && e.key === "R") {
+    e.preventDefault();
+    props.resetGame();
+  }
+};
+
+onMounted(() => document.addEventListener("keydown", handlerReset));
+onUnmounted(() => document.removeEventListener("keydown", handlerReset));
+
 const store = useTypingStore();
 </script>
 

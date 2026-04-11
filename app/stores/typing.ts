@@ -15,6 +15,9 @@ export const useTypingStore = defineStore("typing", () => {
   const sentenceWords = computed(() => sentence.value.trim().split(" "));
   const inputWords = computed(() => userInput.value.split(" "));
 
+  const missedKeystrokes = ref<number>(0);
+  const extraKeystrokes = ref<number>(0);
+
   function startGame() {
     startTime.value = Date.now();
     elapsedSeconds.value = timeLimit.value;
@@ -23,6 +26,20 @@ export const useTypingStore = defineStore("typing", () => {
     totalKeystrokes.value = 0;
     correctKeystrokes.value = 0;
     userInput.value = "";
+    missedKeystrokes.value = 0;
+    extraKeystrokes.value = 0;
+  }
+
+  function resetGame() {
+    startTime.value = null;
+    endTime.value = null;
+    isFinished.value = false;
+    userInput.value = "";
+    totalKeystrokes.value = 0;
+    correctKeystrokes.value = 0;
+    elapsedSeconds.value = 0;
+    missedKeystrokes.value = 0;
+    extraKeystrokes.value = 0;
   }
 
   const isGameFinished = computed(() => {
@@ -92,5 +109,8 @@ export const useTypingStore = defineStore("typing", () => {
     sentenceWords,
     inputWords,
     isGameFinished,
+    resetGame,
+    missedKeystrokes,
+    extraKeystrokes,
   };
 });

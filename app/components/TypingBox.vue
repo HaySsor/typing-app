@@ -83,7 +83,8 @@ const cursorPosition = computed(() => {
     }
   }
 
-  const el = cursorLetterIndex >= 0 ? letterRefs.value[cursorLetterIndex] : null;
+  const el =
+    cursorLetterIndex >= 0 ? letterRefs.value[cursorLetterIndex] : null;
   if (el) {
     return { left: el.offsetLeft + el.offsetWidth, top: el.offsetTop };
   }
@@ -124,6 +125,7 @@ watch(userInput, (newVal, oldVal) => {
       const sentenceWord = store.sentenceWords[wordIndex];
       if (sentenceWord && typedWord.length < sentenceWord.length) {
         store.totalKeystrokes += sentenceWord.length - typedWord.length;
+        store.missedKeystrokes += sentenceWord.length - typedWord.length;
       }
     } else {
       store.totalKeystrokes++;
@@ -136,6 +138,8 @@ watch(userInput, (newVal, oldVal) => {
         if (currentWord[charPos] === sentenceWord[charPos]) {
           store.correctKeystrokes++;
         }
+      } else {
+        store.extraKeystrokes++;
       }
     }
   }

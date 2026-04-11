@@ -1,11 +1,18 @@
 <template>
   <div class="typings-step-wrapper">
-    <div class="time">{{ formatTime(store.elapsedSeconds) }}</div>
-    <TypingBox />
+    <div class="time">
+      {{ Math.ceil(store.startTime ? store.elapsedSeconds : store.timeLimit) }}s
+    </div>
+
+    <TypingBox :onFinish="endGame" />
   </div>
 </template>
 
 <script setup lang="ts">
+defineProps<{
+  endGame: () => void;
+}>();
+
 const store = useTypingStore();
 </script>
 
@@ -15,6 +22,7 @@ const store = useTypingStore();
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  width: 100%;
   gap: 40px;
 }
 .time {

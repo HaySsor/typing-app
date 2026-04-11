@@ -1,5 +1,22 @@
 <template>
   <div class="create-crab-box">
+    <div class="set-time-wrapper">
+      <span class="set-time-label"> Set your time limit: </span>
+      <div class="set-item-buttons">
+        <button :class="{ active: userTime === 15 }" @click="setUserTime(15)">
+          15s
+        </button>
+        <button :class="{ active: userTime === 30 }" @click="setUserTime(30)">
+          30s
+        </button>
+        <button :class="{ active: userTime === 60 }" @click="setUserTime(60)">
+          60s
+        </button>
+        <button :class="{ active: userTime === 120 }" @click="setUserTime(120)">
+          120s
+        </button>
+      </div>
+    </div>
     <h3>Your crabby name?</h3>
 
     <CrabCanvas
@@ -21,16 +38,25 @@
 
     <div class="button-box">
       <Transition name="slide-up">
-        <VButton v-if="showButton" @click="startGame"> Play </VButton>
+        <VButton
+          v-if="showButton"
+          @keydown.enter="startGame"
+          @click="startGame"
+        >
+          Play
+        </VButton>
       </Transition>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-defineProps<{
+const props = defineProps<{
   startGame: () => void;
 }>();
+
+const userTime = ref(60);
+const store = useTypingStore();
 
 const userName = ref("");
 const selectedColor = ref("#F21E1F");
@@ -38,9 +64,26 @@ const selectedColor = ref("#F21E1F");
 const inputRef = ref<HTMLInputElement>();
 const showButton = computed(() => userName.value.trim().length > 0);
 
+const setUserTime = (time: number) => {
+  userTime.value = time;
+  store.timeLimit = time;
+};
+
 const openColor = () => {
   inputRef.value?.click();
 };
+
+onMounted(() => {
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && showButton.value) props.startGame();
+  });
+});
+
+onUnmounted(() => {
+  document.removeEventListener("keydown", (e) => {
+    if (e.key === "Enter" && showButton.value) props.startGame();
+  });
+});
 </script>
 
 <style lang="scss" scoped>
@@ -124,5 +167,42 @@ h3 {
 
 .button-box {
   min-height: 62px;
+}
+
+.set-time-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 40px;
+}
+.set-time-label {
+  font-size: 16px;
+  font-family: "Pixelify Sans", sans-serif;
+  color: #666;
+}
+.set-item-buttons {
+  display: flex;
+  gap: 15px;
+  background-color: white;
+  border-radius: 5px;
+}
+.set-item-buttons button {
+  padding: 5px 10px;
+  border: none;
+  font-size: 16px;
+  cursor: pointer;
+  border-radius: 5px;
+  font-family: "Pixelify Sans", sans-serif;
+  color: #666;
+  background-color: transparent;
+
+  &:hover {
+    color: rgb(242, 160, 36);
+  }
+}
+
+.set-item-buttons button.active {
+  color: rgb(242, 160, 36);
 }
 </style>

@@ -30,8 +30,8 @@ withDefaults(
 <style lang="scss" scoped>
 .cta-button {
   padding: 16px 24px 16px 32px;
-  background-color: #4963ff;
-  border: 1px solid black;
+  background-color: #0bcb7b;
+  border: none;
   color: white;
   text-decoration: none;
   border-radius: 12px;
@@ -51,30 +51,30 @@ withDefaults(
 }
 
 .cta-button--primary {
-  background-color: #4963ff;
+  background-color: #09b288;
   box-shadow:
-    0 6px 0 #2535cc,
+    0 6px 0 #047952,
     0 8px 6px rgba(0, 0, 0, 0.4);
 
   &:hover {
-    background-color: #4963ff;
+    background-color: #09b288;
     box-shadow:
-      0 0 0 #2535cc,
+      0 0 0 #047952,
       0 2px 4px rgba(0, 0, 0, 0.3),
       inset 0 3px 6px rgba(0, 0, 0, 0.25);
   }
 }
 
 .cta-button--secondary {
-  background-color: #7169d3;
+  background-color: rgb(242, 160, 36);
   box-shadow:
-    0 6px 0 #40369f,
+    0 6px 0 rgb(181, 115, 16),
     0 8px 6px rgba(0, 0, 0, 0.4);
 
   &:hover {
-    background-color: #7169d3;
+    background-color: rgb(242, 160, 36);
     box-shadow:
-      0 0 0 #40369f,
+      0 0 0 rgb(181, 115, 16),
       0 2px 4px rgba(0, 0, 0, 0.3),
       inset 0 3px 6px rgba(0, 0, 0, 0.25);
   }

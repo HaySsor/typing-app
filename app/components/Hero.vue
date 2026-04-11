@@ -64,7 +64,7 @@ onUnmounted(() => clearTimeout(timeout));
   justify-content: center;
   align-items: center;
   margin-bottom: 40px;
-  min-height: 100vh;
+  flex: 1;
   gap: 20px;
   font-family: "Pixelify Sans", sans-serif;
   padding-bottom: 80px;

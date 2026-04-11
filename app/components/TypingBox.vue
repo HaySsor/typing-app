@@ -15,6 +15,9 @@
 </template>
 
 <script setup lang="ts">
+const props = defineProps<{
+  onFinish: () => void;
+}>();
 const store = useTypingStore();
 
 const userInput = ref("");
@@ -42,7 +45,14 @@ const cursorPosition = computed(() => {
   return { left: 0, top: 0 };
 });
 
-watch(userInput, (newVal) => {
+watch(userInput, (newVal, oldVal) => {
+  store.userInput = newVal;
+  if (newVal.length > oldVal.length) {
+    store.totalKeystrokes++;
+    if (newVal[newVal.length - 1] === store.sentence[newVal.length - 1]) {
+      store.correctKeystrokes++;
+    }
+  }
   if (newVal.length === 1 && !store.startTime) {
     store.startGame();
     interval = setInterval(store.tick, 1000);
@@ -50,8 +60,20 @@ watch(userInput, (newVal) => {
   if (store.sentence.length > 0 && newVal.length === store.sentence.length) {
     store.finishGame();
     clearInterval(interval);
+    props.onFinish?.();
   }
 });
+
+watch(
+  () => store.isTimeUp,
+  (isUp) => {
+    if (isUp) {
+      store.finishGame();
+      clearInterval(interval);
+      props.onFinish?.();
+    }
+  },
+);
 
 defineExpose({
   focusInput() {

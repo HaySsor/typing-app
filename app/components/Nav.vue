@@ -7,10 +7,10 @@
       </NuxtLink>
 
       <ul>
-        <li v-if="route.path !== '/'">
+        <li v-if="route.path === '/stats'">
           <NuxtLink to="/typing">Play</NuxtLink>
         </li>
-        <li>
+        <li v-if="route.path !== '/stats'">
           <NuxtLink to="/stats">Stats</NuxtLink>
         </li>
       </ul>

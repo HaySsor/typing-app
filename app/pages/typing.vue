@@ -4,17 +4,16 @@
       <Transition name="out-in" mode="out-in">
         <CreateCrab v-if="step === 1" :startGame="() => nextStep(2)" />
 
-        <TypingStep v-else :endGame="() => nextStep(3)" />
+        <TypingStep v-else-if="step === 2" :endGame="() => nextStep(3)" />
+
+        <ResultStep v-else-if="step === 3" />
       </Transition>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import CrabCanvas from "~/components/CrabCanvas.vue";
-import CreateCrab from "~/components/CreateCrab.vue";
-
-const step = ref(2);
+const step = ref(1);
 
 const nextStep = (stepValue: number) => {
   step.value = stepValue;

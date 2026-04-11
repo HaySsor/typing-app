@@ -74,6 +74,8 @@ const openColor = () => {
 };
 
 onMounted(() => {
+  store.timeLimit = userTime.value;
+
   document.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && showButton.value) props.startGame();
   });

@@ -29,7 +29,7 @@ defineProps<{
   background-color: white;
   border: 3px solid v-bind(color);
   width: 100%;
-  box-shadow: 2px 2px 0 #333;
+  box-shadow: 3px 3px 0 #333;
 }
 .left-side {
   display: flex;

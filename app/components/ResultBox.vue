@@ -1,6 +1,9 @@
 <template>
   <div class="result-box">
-    <h4>{{ title }}</h4>
+    <div class="left-side">
+      <Icon v-if="iconName" :name="iconName" />
+      <h4>{{ title }}</h4>
+    </div>
 
     <span>
       {{ value }}
@@ -13,6 +16,7 @@ defineProps<{
   title: string;
   value?: string | number;
   color?: string;
+  iconName?: string;
 }>();
 </script>
 
@@ -23,18 +27,24 @@ defineProps<{
   justify-content: space-between;
   padding: 20px;
   background-color: white;
-  border-left: 3px solid v-bind(color);
-  border-radius: 5px;
+  border: 3px solid v-bind(color);
   width: 100%;
+  box-shadow: 2px 2px 0 #333;
+}
+.left-side {
+  display: flex;
+  gap: 8px;
+  align-items: center;
 }
 .result-box h4 {
   font-family: "Pixelify Sans", sans-serif;
   font-size: 18px;
   color: #333;
+  text-transform: uppercase;
 }
 .result-box span {
   font-family: "Pixelify Sans", sans-serif;
-  font-size: 24px;
+  font-size: 30px;
   color: v-bind(color);
 }
 </style>

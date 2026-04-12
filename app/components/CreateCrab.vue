@@ -38,13 +38,7 @@
 
     <div class="button-box">
       <Transition name="slide-up">
-        <VButton
-          v-if="showButton"
-          @keydown.enter="startGame"
-          @click="startGame"
-        >
-          Play
-        </VButton>
+        <VButton v-if="showButton" @click="handleStartGame"> Play </VButton>
       </Transition>
     </div>
   </div>
@@ -57,6 +51,7 @@ const props = defineProps<{
 
 const userTime = ref(60);
 const store = useTypingStore();
+const userStore = useUserStore();
 
 const userName = ref("");
 const selectedColor = ref("#F21E1F");
@@ -73,19 +68,19 @@ const openColor = () => {
   inputRef.value?.click();
 };
 
-onMounted(() => {
-  store.timeLimit = userTime.value;
+const handleStartGame = () => {
+  userStore.crabName = userName.value;
+  userStore.crabColor = selectedColor.value;
 
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && showButton.value) props.startGame();
-  });
-});
+  props.startGame();
+};
 
-onUnmounted(() => {
-  document.removeEventListener("keydown", (e) => {
-    if (e.key === "Enter" && showButton.value) props.startGame();
-  });
-});
+const handleKeydown = (e: KeyboardEvent) => {
+  if (e.key === "Enter" && showButton.value) handleStartGame();
+};
+
+onMounted(() => document.addEventListener("keydown", handleKeydown));
+onUnmounted(() => document.removeEventListener("keydown", handleKeydown));
 </script>
 
 <style lang="scss" scoped>

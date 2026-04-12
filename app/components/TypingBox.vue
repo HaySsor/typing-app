@@ -116,6 +116,11 @@ const handleKeydown = (e: KeyboardEvent) => {
 watch(userInput, (newVal, oldVal) => {
   store.userInput = newVal;
 
+  if (newVal.length === 1 && !store.startTime) {
+    store.startGame();
+    interval = setInterval(store.tick, 1000);
+  }
+
   if (newVal.length > oldVal.length) {
     const lastChar = newVal[newVal.length - 1];
     if (lastChar === " ") {
@@ -142,11 +147,6 @@ watch(userInput, (newVal, oldVal) => {
         store.extraKeystrokes++;
       }
     }
-  }
-
-  if (newVal.length === 1 && !store.startTime) {
-    store.startGame();
-    interval = setInterval(store.tick, 1000);
   }
 
   const inputWords = newVal.split(" ");

@@ -79,7 +79,26 @@ const handlerReset = (e: KeyboardEvent) => {
   }
 };
 
-onMounted(() => document.addEventListener("keydown", handlerReset));
+onMounted(async () => {
+  document.addEventListener("keydown", handlerReset);
+  await $fetch("/api/scores", {
+    method: "POST",
+    body: {
+      guestId: userStore.guestId,
+      name: userStore.crabName,
+      crabColor: userStore.crabColor,
+      wpm: store.result?.wpm,
+      rawWpm: store.result?.rawWpm,
+      accuracy: store.accuracy,
+      timeLimit: store.timeLimit,
+      correctKeystrokes: store.correctKeystrokes,
+      incorrectKeystrokes: store.totalKeystrokes - store.correctKeystrokes,
+      missedKeystrokes: store.missedKeystrokes,
+      extraKeystrokes: store.extraKeystrokes,
+    },
+  });
+});
+
 onUnmounted(() => document.removeEventListener("keydown", handlerReset));
 
 const store = useTypingStore();

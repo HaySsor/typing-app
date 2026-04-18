@@ -1,20 +1,14 @@
 <template>
-  <div class="nav-wrapper">
-    <nav>
-      <NuxtLink class="logo" to="/">
-        <img src="/logo.png" alt="Crab Icon" width="100" height="100" />
-        Crabby Typer
-      </NuxtLink>
+  <div class="topbar">
+    <NuxtLink class="brand" to="/">
+      <img class="brand-mark" src="/logo.png" alt="Crab Icon" width="48" height="48" />
+      <span class="brand-text">CRABBY <span class="brand-text-red">TYPER</span></span>
+    </NuxtLink>
 
-      <ul>
-        <li v-if="route.path === '/stats'">
-          <NuxtLink to="/typing">Play</NuxtLink>
-        </li>
-        <li v-if="route.path !== '/stats'">
-          <NuxtLink to="/stats">Stats</NuxtLink>
-        </li>
-      </ul>
-    </nav>
+    <div class="nav">
+      <VButton v-if="route.path === '/stats'" :isButton="false" href="/typing">Play</VButton>
+      <VButton v-if="route.path !== '/stats'" :isButton="false" href="/stats">Stats</VButton>
+    </div>
   </div>
 </template>
 
@@ -23,47 +17,49 @@ const route = useRoute();
 </script>
 
 <style lang="scss" scoped>
-.nav-wrapper {
+.topbar {
   display: flex;
-  width: 100%;
-  padding: 20px;
-  max-width: 1400px;
-  margin: 0 auto;
-}
-
-nav {
-  display: flex;
+  align-items: center;
   justify-content: space-between;
-  align-items: center;
-  width: 100%;
+  padding: 20px 40px;
+  border-bottom: var(--px) solid var(--ink);
+  background: var(--cream-2);
+  position: relative;
 }
-
-.logo {
+.topbar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--px) * -1 - 6px);
+  height: 2px;
+  background: var(--ink);
+  opacity: 0.15;
+}
+.brand {
   display: flex;
   align-items: center;
-  gap: 30px;
-  font-family: "Pixelify Sans", sans-serif;
-  font-size: 30px;
+  gap: 14px;
   text-decoration: none;
-  color: #333;
 }
-.logo img {
-  margin: -30px;
+.brand-mark {
+  animation: bob 1.2s steps(2) infinite;
 }
-ul {
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+.brand-text {
+  font-family: "Press Start 2P", monospace;
+  font-size: 20px;
+  color: var(--ink);
+}
+.brand-text-red {
+  color: var(--red);
+}
+.nav {
   display: flex;
-  gap: 20px;
-  list-style: none;
-}
-li {
-  font-size: 18px;
-}
-a:not(.logo) {
-  text-decoration: none;
-  color: #333;
-  transition: color 0.3s;
-  &:hover {
-    color: #007bff;
-  }
+  gap: 8px;
+  align-items: center;
 }
 </style>

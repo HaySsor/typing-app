@@ -1,98 +1,167 @@
 <template>
-  <header class="header-wrapper">
-    <h1 class="title">Start writing. Time is ticking.</h1>
+  <div class="stage">
+    <div class="tag-strip">
+      <span class="dot" /> INSERT COIN <span class="dot mint" />
+    </div>
+
+    <h1 class="title">
+      <span class="r">CRABBY</span>&nbsp;<span class="y">TYPER</span>
+    </h1>
 
     <p class="subtitle">
-      {{ displayPhrase }}
-      <span class="cursor">|</span>
+      A pixel-crusted typing arcade. Pick your crab, pinch those keys,<br />
+      and see how many words you can scuttle through before the tide turns.
     </p>
 
-    <VButton :isButton="false" href="/typing" buttonType="primary">
-      Start Typing <Icon name="pixelarticons:arrow-right" />
-    </VButton>
-  </header>
+    <div class="buttons">
+      <VButton variant="mint" :isButton="false" href="/typing">▶ START GAME</VButton>
+      <VButton variant="cream" :isButton="false" href="/stats">🏆 LEADERBOARD</VButton>
+    </div>
+
+    <div class="features">
+      <div class="pxbox feature yellow">
+        <div class="feature-title">60s TESTS</div>
+        <div class="feature-body">Classic timed sprints — 15, 30, 60, 120 seconds.</div>
+      </div>
+      <div class="pxbox feature red">
+        <div class="feature-title">CRAB CREW</div>
+        <div class="feature-body">Name your crab. Paint your crab. Race your crab.</div>
+      </div>
+      <div class="pxbox feature mint">
+        <div class="feature-title">TIDE BOARD</div>
+        <div class="feature-body">Climb the leaderboard, one claw-click at a time.</div>
+      </div>
+    </div>
+
+    <div class="crab-wrap">
+      <img src="/logo.png" class="wobble" width="140" height="140" alt="crab" />
+      <div class="pix-dot" style="top: 10px; left: -40px; background: var(--yellow-deep)" />
+      <div class="pix-dot" style="top: 60px; right: -50px" />
+      <div class="pix-dot" style="bottom: 10px; left: -20px; background: var(--mint-deep)" />
+    </div>
+
+    <div class="version">
+      v1.0.0 · made with <span class="heart">♥</span> and 8×8 sprites
+    </div>
+  </div>
 </template>
 
-<script setup lang="ts">
-import VButton from "./VButton.vue";
-
-const phrases = [
-  "You have limited time",
-  "Keep writing.",
-  "Don’t overthink.",
-  "Stay in flow.",
-];
-
-const displayPhrase = ref("");
-const phraseIndex = ref(0);
-const isDeleting = ref(false);
-let timeout: ReturnType<typeof setTimeout>;
-
-const typePhrase = () => {
-  const current = phrases[phraseIndex.value];
-
-  if (!current) return;
-
-  if (!isDeleting.value) {
-    displayPhrase.value = current.slice(0, displayPhrase.value.length + 1);
-
-    if (displayPhrase.value === current) {
-      isDeleting.value = true;
-      timeout = setTimeout(typePhrase, 1500); // pauza przed kasowaniem
-      return;
-    }
-  } else {
-    displayPhrase.value = current.slice(0, displayPhrase.value.length - 1);
-
-    if (displayPhrase.value === "") {
-      isDeleting.value = false;
-      phraseIndex.value = (phraseIndex.value + 1) % phrases.length;
-    }
-  }
-
-  timeout = setTimeout(typePhrase, isDeleting.value ? 50 : 100);
-};
-
-onMounted(() => typePhrase());
-onUnmounted(() => clearTimeout(timeout));
-</script>
+<script setup lang="ts"></script>
 
 <style lang="scss" scoped>
-.header-wrapper {
+.stage {
+  min-height: calc(100vh - 92px);
+  padding: 48px 40px 80px;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
-  margin-bottom: 40px;
-  flex: 1;
-  gap: 20px;
-  font-family: "Pixelify Sans", sans-serif;
-  padding-bottom: 80px;
-
-  .title {
-    font-size: 5.5rem;
-    margin-bottom: 10px;
-    text-align: center;
-
-    color: #2b2a2a;
-    font-weight: bold;
-  }
-
-  .subtitle {
-    font-size: 1.8rem;
-    text-align: center;
-    color: #909295;
-    min-height: 30px;
-  }
-  .cursor {
-    margin-left: -5px;
-    animation: blink 1s step-start infinite;
-  }
-
-  @keyframes blink {
-    50% {
-      opacity: 0;
-    }
-  }
+  justify-content: center;
+  gap: 32px;
 }
+
+.tag-strip {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  background: var(--ink);
+  color: var(--yellow);
+  padding: 6px 12px;
+  font-family: "Press Start 2P", monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  background: var(--red);
+  display: inline-block;
+}
+.dot.mint {
+  background: var(--mint);
+}
+
+.title {
+  font-family: "Press Start 2P", monospace;
+  font-size: 64px;
+  line-height: 1.15;
+  text-align: center;
+  text-shadow: 4px 0 0 var(--red), 8px 4px 0 var(--ink);
+  color: var(--ink);
+}
+.r { color: var(--red); text-shadow: 4px 0 0 var(--ink); }
+.y { color: var(--yellow-deep); text-shadow: 4px 0 0 var(--ink); }
+
+.subtitle {
+  font-family: "VT323", monospace;
+  font-size: 28px;
+  color: var(--ink-soft);
+  text-align: center;
+  max-width: 720px;
+}
+
+.buttons {
+  display: flex;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+
+.features {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 12px;
+}
+
+.pxbox {
+  border: var(--px) solid var(--ink);
+  box-shadow: var(--px) var(--px) 0 var(--ink);
+}
+
+.feature {
+  padding: 18px;
+  width: 260px;
+
+  &.yellow { background: var(--yellow); color: var(--ink); }
+  &.red { background: var(--red); color: #fff; }
+  &.mint { background: var(--mint); color: var(--ink); }
+}
+.feature-title {
+  font-family: "Press Start 2P", monospace;
+  font-size: 12px;
+  letter-spacing: 1px;
+  margin-bottom: 10px;
+}
+.feature-body {
+  font-family: "VT323", monospace;
+  font-size: 20px;
+  line-height: 1.3;
+}
+
+.crab-wrap {
+  position: relative;
+  margin-top: 28px;
+}
+.wobble {
+  animation: wobble 1.2s steps(2) infinite;
+}
+@keyframes wobble {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-6px) rotate(-3deg); }
+}
+.pix-dot {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  background: var(--red);
+}
+
+.version {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  color: var(--ink-soft);
+  margin-top: 12px;
+}
+.heart { color: var(--red); }
 </style>

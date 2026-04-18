@@ -4,9 +4,13 @@
       <Transition name="out-in" mode="out-in">
         <CreateCrab v-if="step === 1" :startGame="() => nextStep(2)" />
 
-        <TypingStep v-else-if="step === 2" :endGame="() => nextStep(3)" />
+        <TypingStep
+          v-else-if="step === 2"
+          :endGame="() => nextStep(3)"
+          :quitGame="() => { store.resetGame(); nextStep(1); }"
+        />
 
-        <ResultStep v-else-if="step === 3" :resetGame="resetGame" />
+        <ResultStep v-else-if="step === 3" :resetGame="resetGame" :goHome="() => nextStep(1)" />
       </Transition>
     </div>
   </div>
@@ -31,7 +35,6 @@ const nextStep = (stepValue: number) => {
   position: relative;
   width: 100%;
   display: flex;
-  min-height: calc(100svh - 80px);
   padding-bottom: 80px;
 }
 .content-wrapper {

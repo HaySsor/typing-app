@@ -1,8 +1,11 @@
 export const useTypingStore = defineStore("typing", () => {
-  // const sentence = ref<string>(
-  //   "On a quiet evening, the little red crab sat beside the glowing screen and typed every word with surprising speed, hoping that each perfect sentence would beat the clock and set a brand new record. The room was silent except for the steady tapping of keys, and with every passing second the pressure grew stronger, forcing the crab to stay focused, ignore mistakes, and keep moving forward without hesitation. ",
-  // );
-  const sentence = ref<string>("test sentence");
+  const SAMPLE_TEXTS = [
+    "The salty breeze drifted across the quiet shore as tiny crabs scuttled between the rocks. Each wave left behind shells and seaweed, forming little treasures for anyone paying attention.",
+    "Pixel by pixel, the world came to life on the old green screen. A hero jumped, a coin spun, and somewhere a distant chiptune loop began its cheerful march through the afternoon.",
+    "Good typists are like crabs on a mission. They move sideways, they strike fast, and they never drop what they are holding. Keep your claws quick and your pincers sharper than yesterday.",
+  ];
+
+  const sentence = ref<string>(SAMPLE_TEXTS[Math.floor(Math.random() * SAMPLE_TEXTS.length)]!);
   const timeLimit = ref<number>(60); // seconds
   const startTime = ref<number | null>(null);
   const endTime = ref<number | null>(null);
@@ -40,6 +43,7 @@ export const useTypingStore = defineStore("typing", () => {
     elapsedSeconds.value = 0;
     missedKeystrokes.value = 0;
     extraKeystrokes.value = 0;
+    sentence.value = SAMPLE_TEXTS[Math.floor(Math.random() * SAMPLE_TEXTS.length)]!;
   }
 
   const isGameFinished = computed(() => {

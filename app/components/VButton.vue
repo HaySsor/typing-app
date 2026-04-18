@@ -1,13 +1,9 @@
 <template>
-  <NuxtLink
-    v-if="!isButton"
-    :href="href || ''"
-    :class="['cta-button', `cta-button--${buttonType}`]"
-  >
+  <NuxtLink v-if="!isButton" :href="href || ''" :class="['pxbtn', variant]">
     <slot />
   </NuxtLink>
 
-  <button v-else :class="['cta-button', `cta-button--${buttonType}`]">
+  <button v-else :class="['pxbtn', variant]">
     <slot />
   </button>
 </template>
@@ -15,12 +11,12 @@
 <script setup lang="ts">
 withDefaults(
   defineProps<{
-    buttonType?: "primary" | "secondary" | "purple";
+    variant?: "yellow" | "mint" | "red" | "cream";
     isButton?: boolean;
     href?: string;
   }>(),
   {
-    buttonType: "primary",
+    variant: "yellow",
     isButton: true,
     href: "",
   },
@@ -28,70 +24,49 @@ withDefaults(
 </script>
 
 <style lang="scss" scoped>
-.cta-button {
-  padding: 16px 24px 16px 32px;
-  background-color: #0bcb7b;
-  border: none;
-  color: white;
-  text-decoration: none;
-  border-radius: 12px;
-  font-size: 1.4rem;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  position: relative;
+.pxbtn {
+  font-family: "Press Start 2P", monospace;
+  font-size: 14px;
+  padding: 14px 22px;
+  background: var(--yellow);
+  color: var(--ink);
+  border: var(--px) solid var(--ink);
+  box-shadow: var(--px) var(--px) 0 var(--ink);
   cursor: pointer;
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   transition:
-    transform 0.15s ease,
-    box-shadow 0.15s ease;
+    transform 80ms steps(2),
+    box-shadow 80ms steps(2);
 
   &:hover {
-    transform: translateY(6px);
+    transform: translate(-2px, -2px);
+    box-shadow: calc(var(--px) -2px) calc(var(--px) -2px) 0 var(--ink);
   }
-}
-
-.cta-button--primary {
-  background-color: #09b288;
-  box-shadow:
-    0 6px 0 #047952,
-    0 8px 6px rgba(0, 0, 0, 0.4);
-
-  &:hover {
-    background-color: #09b288;
-    box-shadow:
-      0 0 0 #047952,
-      0 2px 4px rgba(0, 0, 0, 0.3),
-      inset 0 3px 6px rgba(0, 0, 0, 0.25);
+  &:active {
+    transform: translate(2px, 2px);
+    box-shadow: 0 0 0 var(--ink);
   }
-}
-
-.cta-button--secondary {
-  background-color: rgb(242, 160, 36);
-  box-shadow:
-    0 6px 0 rgb(181, 115, 16),
-    0 8px 6px rgba(0, 0, 0, 0.4);
-
-  &:hover {
-    background-color: rgb(242, 160, 36);
-    box-shadow:
-      0 0 0 rgb(181, 115, 16),
-      0 2px 4px rgba(0, 0, 0, 0.3),
-      inset 0 3px 6px rgba(0, 0, 0, 0.25);
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: var(--px) var(--px) 0 var(--ink);
   }
-}
 
-.cta-button--purple {
-  background-color: #b4549c;
-  box-shadow:
-    0 6px 0 #7a2268,
-    0 8px 6px rgba(0, 0, 0, 0.4);
-
-  &:hover {
-    background-color: #b4549c;
-    box-shadow:
-      0 0 0 #7a2268,
-      0 2px 4px rgba(0, 0, 0, 0.3),
-      inset 0 3px 6px rgba(0, 0, 0, 0.25);
+  &.mint {
+    background: var(--mint);
+  }
+  &.red {
+    background: var(--red);
+    color: #fff;
+  }
+  &.cream {
+    background: var(--cream);
   }
 }
 </style>

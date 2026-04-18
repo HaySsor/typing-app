@@ -4,6 +4,8 @@
     <NuxtRouteAnnouncer />
     <NuxtPage />
   </div>
+
+  <HudStatus />
 </template>
 
 <script lang="ts" setup>

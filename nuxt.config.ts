@@ -7,4 +7,11 @@ export default defineNuxtConfig({
   supabase: {
     redirect: false,
   },
+  fonts: {
+    families: [
+      { name: "Press Start 2P", provider: "google" },
+      { name: "VT323", provider: "google" },
+      { name: "JetBrains Mono", provider: "google" },
+    ],
+  },
 });

@@ -1,19 +1,21 @@
 <template>
-  <div class="typing-wrapper">
-    <div class="sentence-wrapper">
-      <span
-        v-for="(item, i) in letterStatuses"
-        :class="['letter', item.status]"
-        :key="i"
-        :ref="(el) => (letterRefs[i] = el as HTMLElement | null)"
-        >{{ item.char }}</span
-      >
-      <span class="cursor"></span>
+  <div :class="['pxbox', 'typing-box', { shake }]" @click="inputRef?.focus()">
+    <div class="typing-text">
+      <template v-for="(group, gi) in wordGroups" :key="gi">
+        <span v-if="group.isSpace" :class="['char', group.chars[0]?.status, { current: group.chars[0]?.index === currentIndex }]">&nbsp;</span>
+        <span v-else class="word-wrap">
+          <span
+            v-for="item in group.chars"
+            :class="['char', item.status, { current: item.index === currentIndex }]"
+            :key="item.index"
+          >{{ item.char }}</span>
+        </span>
+      </template>
     </div>
     <input
       ref="inputRef"
       v-model="userInput"
-      class="input"
+      class="hidden-input"
       @keydown="handleKeydown"
     />
   </div>
@@ -27,39 +29,45 @@ const store = useTypingStore();
 
 const userInput = ref("");
 const inputRef = ref<HTMLInputElement>();
-const letterRefs = ref<(HTMLElement | null)[]>([]);
+const shake = ref(false);
 let interval: ReturnType<typeof setInterval>;
 
-const letterStatuses = computed(() => {
+const triggerShake = () => {
+  shake.value = true;
+  setTimeout(() => (shake.value = false), 300);
+};
+
+const wordGroups = computed(() => {
   const inputWords = userInput.value.split(" ");
-  const result: { char: string; status: string }[] = [];
+  const groups: { chars: { char: string; status: string; index: number }[]; isSpace?: boolean }[] = [];
+  let globalIndex = 0;
 
   store.sentenceWords.forEach((sentenceWord, wordIndex) => {
     const inputWord = inputWords[wordIndex] ?? "";
     const maxLen = Math.max(sentenceWord.length, inputWord.length);
+    const chars: { char: string; status: string; index: number }[] = [];
 
     for (let i = 0; i < maxLen; i++) {
       if (i >= sentenceWord.length) {
-        result.push({ char: inputWord[i]!, status: "extra" });
+        chars.push({ char: inputWord[i]!, status: "extra", index: globalIndex++ });
       } else if (i < inputWord.length) {
-        result.push({
-          char: sentenceWord[i]!,
-          status: inputWord[i] === sentenceWord[i] ? "correct" : "incorrect",
-        });
+        chars.push({ char: sentenceWord[i]!, status: inputWord[i] === sentenceWord[i] ? "ok" : "bad", index: globalIndex++ });
       } else {
-        result.push({ char: sentenceWord[i]!, status: "" });
+        chars.push({ char: sentenceWord[i]!, status: "", index: globalIndex++ });
       }
     }
 
+    groups.push({ chars });
+
     if (wordIndex < store.sentenceWords.length - 1) {
-      result.push({ char: " ", status: "" });
+      groups.push({ chars: [{ char: " ", status: "", index: globalIndex++ }], isSpace: true });
     }
   });
 
-  return result;
+  return groups;
 });
 
-const cursorPosition = computed(() => {
+const currentIndex = computed(() => {
   const inputWords = userInput.value.split(" ");
   let letterIndex = 0;
   let cursorLetterIndex = -1;
@@ -83,12 +91,7 @@ const cursorPosition = computed(() => {
     }
   }
 
-  const el =
-    cursorLetterIndex >= 0 ? letterRefs.value[cursorLetterIndex] : null;
-  if (el) {
-    return { left: el.offsetLeft + el.offsetWidth, top: el.offsetTop };
-  }
-  return { left: 0, top: 0 };
+  return cursorLetterIndex + 1;
 });
 
 const handleKeydown = (e: KeyboardEvent) => {
@@ -96,7 +99,6 @@ const handleKeydown = (e: KeyboardEvent) => {
   const currentWordIndex = words.length - 1;
   const currentWord = words[currentWordIndex];
   const targetWord = store.sentenceWords[currentWordIndex];
-
   const isLastWord = currentWordIndex === store.sentenceWords.length - 1;
 
   if (e.key === " ") {
@@ -142,6 +144,8 @@ watch(userInput, (newVal, oldVal) => {
       if (sentenceWord && charPos >= 0 && charPos < sentenceWord.length) {
         if (currentWord[charPos] === sentenceWord[charPos]) {
           store.correctKeystrokes++;
+        } else {
+          triggerShake();
         }
       } else {
         store.extraKeystrokes++;
@@ -187,59 +191,72 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
-.typing-wrapper {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  gap: 20px;
+.typing-box {
+  width: 100%;
+  max-width: 1100px;
+  padding: 36px 40px;
+  background: #fff;
+  min-height: 260px;
+  cursor: text;
+  border: var(--px) solid var(--ink);
+  box-shadow: var(--px) var(--px) 0 var(--ink);
 }
-.sentence-wrapper {
-  display: flex;
-  flex-wrap: wrap;
-  white-space: pre;
-  column-gap: 2px;
-  justify-content: center;
+
+.typing-text {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 30px;
+  line-height: 1.7;
+  letter-spacing: 0.02em;
+  user-select: none;
+  white-space: normal;
+  overflow-wrap: break-word;
 }
-.letter {
-  font-size: 24px;
-  font-weight: bold;
-  color: gray;
+
+.word-wrap {
+  display: inline-block;
 }
-.correct {
-  color: lightgreen;
+
+.char {
+  color: #c4bdd0;
+  transition: color 60ms;
 }
-.incorrect {
-  color: lightcoral;
+.char.ok {
+  color: var(--ink);
 }
-.extra {
-  color: darkred;
+.char.bad {
+  color: var(--red);
+  background: rgba(255, 107, 107, 0.18);
 }
-.cursor {
-  width: 3px;
-  height: 25px;
-  background-color: gray;
-  animation: blink 1s step-start infinite;
-  position: absolute;
-  top: 2px;
-  left: 0;
-  transition: 0.2s ease;
-  transform: translate(
-    v-bind("cursorPosition.left + 'px'"),
-    v-bind("cursorPosition.top + 'px'")
-  );
+.char.extra {
+  color: var(--red-deep);
+  background: rgba(224, 72, 72, 0.25);
 }
-.input {
+.char.current {
+  background: var(--yellow);
+  color: var(--ink);
+  animation: caretblink 0.6s steps(2) infinite;
+}
+
+@keyframes caretblink {
+  50% {
+    background: transparent;
+  }
+}
+
+.shake {
+  animation: shake 0.15s steps(2) 2;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+.hidden-input {
   position: fixed;
   top: -9999px;
   left: -9999px;
   opacity: 0;
-}
-
-@keyframes blink {
-  50% {
-    opacity: 0;
-  }
 }
 </style>

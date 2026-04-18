@@ -1,66 +1,48 @@
 <template>
-  <div class="result-wrapper">
-    <h3>Typing complete</h3>
-    <div class="results-boxes-wrapper">
-      <div class="stats-column">
-        <ResultBox
-          title="Wps"
-          icon-name="pixelarticons:label-sharp"
-          color="#0bcb7b"
-          :value="store.result?.wpm"
-        />
-        <ResultBox
-          :value="store.result?.rawWpm"
-          title="Raw WPM"
-          color="#ff0000"
-          icon-name="pixelarticons:label-alt-multiple"
-        />
-        <ResultBox
-          :value="store.result?.timeTaken"
-          title="Typing Time"
-          color="#f2a024"
-          icon-name="pixelarticons:clock"
-        />
-      </div>
-      <div class="user-column">
-        <div class="crab-box">
-          <CrabCanvas
-            :color="userStore.crabColor"
-            :width="350"
-            :height="300"
-            class="crab"
-          />
-          <span>{{ userStore.crabName }}</span>
-        </div>
+  <div class="stage result-stage">
+    <div class="tag-strip"><span class="dot" /> RESULTS <span class="dot mint" /></div>
 
-        <div class="crab-message">
-          <span>"THOSE CLAWS ARE MOVING FAST TODAY!"</span>
-        </div>
+    <h2 class="title">
+      <span class="r">TYPING</span> <span class="y">COMPLETE</span>
+    </h2>
 
-        <div class="play-again">
-          <span>Play again <span class="color-text">SHIFT + R</span></span>
+    <div class="result-grid">
+      <!-- LEFT chips -->
+      <div class="chips-col">
+        <div class="chip mint"><span class="k">WPM</span><span class="v">{{ Math.round(store.result?.wpm ?? 0) }}</span></div>
+        <div class="chip red"><span class="k">RAW WPM</span><span class="v">{{ Math.round(store.result?.rawWpm ?? 0) }}</span></div>
+        <div class="chip yellow"><span class="k">TIME</span><span class="v">{{ store.result?.timeTaken }}s</span></div>
+      </div>
+
+      <!-- CENTER crab card -->
+      <div class="crab-card">
+        <CrabCanvas :color="userStore.crabColor || '#FF6B6B'" :width="200" :height="200" class="crab-bob" />
+        <div class="crab-name" :style="{ color: userStore.crabColor || '#FF6B6B' }">
+          {{ userStore.crabName }}
+        </div>
+        <div class="divider" />
+        <div class="rank-row">
+          <div class="rank-label">RANK</div>
+          <div class="rank-value" :style="{ color: rankColor }">{{ rank }}</div>
         </div>
       </div>
-      <div class="stats-column">
-        <ResultBox
-          :value="store.result?.correct"
-          title="Typing Correct"
-          color="#0bcb7b"
-          icon-name="pixelarticons:frame-check"
-        />
-        <ResultBox
-          :value="store.result?.incorrect"
-          title="Typing incorrect"
-          color="#ff0000"
-          icon-name="pixelarticons:frame-delete"
-        />
-        <ResultBox
-          :value="Math.floor(store.accuracy) + '%'"
-          title="Typing Accuracy"
-          color="rgb(242, 160, 36)"
-          icon-name="pixelarticons:frame-check"
-        />
+
+      <!-- RIGHT chips -->
+      <div class="chips-col">
+        <div class="chip mint"><span class="k">CORRECT</span><span class="v">{{ store.result?.correct }}</span></div>
+        <div class="chip red"><span class="k">INCORRECT</span><span class="v">{{ store.result?.incorrect }}</span></div>
+        <div class="chip yellow"><span class="k">ACCURACY</span><span class="v">{{ Math.floor(store.accuracy) }}%</span></div>
       </div>
+    </div>
+
+    <div class="bubble">"{{ quote }}"</div>
+
+    <div class="action-row">
+      <VButton variant="cream" @click="goHome">◀ HOME</VButton>
+      <VButton variant="mint" @click="resetGame">
+        ↻ PLAY AGAIN <span class="shortcut">SHIFT+R</span>
+      </VButton>
+      <VButton variant="cream" :isButton="false" href="/stats">🏆 LEADERBOARD</VButton>
     </div>
   </div>
 </template>
@@ -68,21 +50,53 @@
 <script setup lang="ts">
 const props = defineProps<{
   resetGame: () => void;
+  goHome: () => void;
 }>();
 
+const store = useTypingStore();
 const userStore = useUserStore();
 
-const handlerReset = (e: KeyboardEvent) => {
-  if (e.shiftKey && e.key === "R") {
+const CRAB_QUOTES = {
+  fast: ["THOSE CLAWS ARE MOVING FAST TODAY!", "YOU TYPE LIKE A CRAB ON CAFFEINE!", "PINCERS OF STEEL!"],
+  mid:  ["NOT BAD, LITTLE CRAB!", "STEADY AS THE TIDE.", "KEEP CLICKING THOSE CLAWS."],
+  slow: ["EVEN HERMIT CRABS TYPE FASTER...", "TAKE A BREATH, SHELLBACK.", "PRACTICE MAKES A SHARPER CLAW!"],
+};
+
+const wpm = computed(() => store.result?.wpm ?? 0);
+
+const quoteTier = computed(() => wpm.value >= 45 ? 'fast' : wpm.value >= 25 ? 'mid' : 'slow');
+const quote = computed(() => {
+  const arr = CRAB_QUOTES[quoteTier.value];
+  return arr[Math.floor(Math.random() * arr.length)];
+});
+
+const rank = computed(() => {
+  if (wpm.value >= 80) return 'S';
+  if (wpm.value >= 60) return 'A';
+  if (wpm.value >= 40) return 'B';
+  if (wpm.value >= 25) return 'C';
+  return 'D';
+});
+
+const rankColor = computed(() => ({
+  S: 'var(--yellow-deep)',
+  A: 'var(--mint-deep)',
+  B: 'var(--mint)',
+  C: 'var(--red)',
+  D: 'var(--ink-soft)',
+}[rank.value]));
+
+const handleKeydown = (e: KeyboardEvent) => {
+  if (e.shiftKey && (e.key === 'R' || e.key === 'r')) {
     e.preventDefault();
     props.resetGame();
   }
 };
 
 onMounted(async () => {
-  document.addEventListener("keydown", handlerReset);
-  await $fetch("/api/scores", {
-    method: "POST",
+  document.addEventListener('keydown', handleKeydown);
+  await $fetch('/api/scores', {
+    method: 'POST',
     body: {
       guestId: userStore.guestId,
       name: userStore.crabName,
@@ -99,96 +113,155 @@ onMounted(async () => {
   });
 });
 
-onUnmounted(() => document.removeEventListener("keydown", handlerReset));
-
-const store = useTypingStore();
+onUnmounted(() => document.removeEventListener('keydown', handleKeydown));
 </script>
 
 <style lang="scss" scoped>
-.result-wrapper {
-  display: flex;
-  align-items: center;
-  flex-direction: column;
-  width: 100%;
-  height: 100%;
-  gap: 20px;
-  margin-top: 40px;
-}
-.result-wrapper h3 {
-  font-family: "Pixelify Sans", sans-serif;
-  font-size: 55px;
-  color: var(--red-dark);
-  text-shadow: 3px 3px 0px #333;
-}
-
-.results-boxes-wrapper {
-  display: grid;
-  width: 100%;
-  grid-template-columns: 1fr 2fr 1fr;
-  height: 100%;
-  gap: 40px;
-}
-
-.stats-column {
-  display: flex;
-  flex-direction: column;
-  gap: 30px;
-}
-.user-column {
+.result-stage {
+  min-height: calc(100vh - 92px);
+  padding: 48px 40px 80px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 50px;
-}
-.crab-box {
-  padding: 40px 40px;
-  width: 100%;
-  background-color: white;
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1/1;
-  grid-template-rows: 1fr 0.2fr;
-  width: 100%;
-  border: 10px solid rgb(172, 169, 169);
-  box-shadow: 8px 8px #333;
-}
-.crab-box span {
-  font-size: 50px;
-  color: v-bind("userStore.crabColor");
-  text-shadow: 3px 3px 0px black;
+  gap: 28px;
 }
 
-.crab-message {
-  padding: 20px 40px;
-  background-color: white;
+.tag-strip {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  background: var(--ink);
+  color: var(--yellow);
+  padding: 6px 12px;
+  font-family: "Press Start 2P", monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+.dot { width: 8px; height: 8px; background: var(--red); display: inline-block; }
+.dot.mint { background: var(--mint); }
+
+.title {
+  font-family: "Press Start 2P", monospace;
+  font-size: 42px;
+  color: var(--ink);
+  text-align: center;
+}
+.r { color: var(--red); }
+.y { color: var(--yellow-deep); }
+
+.result-grid {
+  display: grid;
+  grid-template-columns: 260px 360px 260px;
+  gap: 28px;
+  align-items: start;
+}
+
+.chips-col {
   display: flex;
-  border: 5px solid rgb(172, 169, 169);
-  box-shadow: 4px 4px #333;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 18px;
+  background: #fff;
+  border: var(--px) solid var(--ink);
+  box-shadow: var(--px) var(--px) 0 var(--ink);
+
+  .k { font-family: "Press Start 2P", monospace; font-size: 10px; letter-spacing: 1px; }
+  .v { font-family: "Press Start 2P", monospace; font-size: 22px; }
+
+  &.mint { background: var(--mint); }
+  &.red { background: var(--red); color: #fff; }
+  &.yellow { background: var(--yellow); }
+}
+
+.crab-card {
+  background: #fff;
+  padding: 24px;
+  border: var(--px) solid var(--ink);
+  box-shadow: var(--px) var(--px) 0 var(--ink), calc(var(--px)*3) calc(var(--px)*3) 0 rgba(43,36,56,0.18);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.crab-bob {
+  animation: bob 1.2s steps(2) infinite;
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+.crab-name {
+  font-family: "Press Start 2P", monospace;
+  font-size: 18px;
+  text-shadow: 2px 2px 0 var(--ink);
+}
+
+.divider {
+  width: 100%;
+  height: var(--px);
+  background: repeating-linear-gradient(to right, var(--ink) 0 8px, transparent 8px 16px);
+}
+
+.rank-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.rank-label {
+  font-family: "Press Start 2P", monospace;
+  font-size: 10px;
+  color: var(--ink-soft);
+}
+.rank-value {
+  font-family: "Press Start 2P", monospace;
+  font-size: 48px;
+  text-shadow: 3px 3px 0 var(--ink);
+}
+
+.bubble {
   position: relative;
+  padding: 14px 20px;
+  background: #fff;
+  border: var(--px) solid var(--ink);
+  box-shadow: var(--px) var(--px) 0 var(--ink);
+  font-family: "VT323", monospace;
+  font-size: 26px;
+  max-width: 600px;
+  text-align: center;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: calc(var(--px) * -1 - 12px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: 16px;
+    height: 16px;
+    background: #fff;
+    border: var(--px) solid var(--ink);
+    border-right: none;
+    border-bottom: none;
+  }
 }
 
-.crab-message span {
-  font-size: 24px;
+.action-row {
+  display: flex;
+  gap: 14px;
+  align-items: center;
 }
 
-.crab-message::after {
-  content: "";
-  position: absolute;
-  width: 15px;
-  height: 15px;
-  background-color: rgb(172, 169, 169);
-
-  top: -10px;
-  left: 50%;
-  transform: translateX(-50%) rotate(45deg);
-  z-index: -1;
-}
-.play-again span {
-  font-size: 24px;
-  color: #6b6969;
-}
-.play-again .color-text {
-  color: var(--secondary-color);
-  font-weight: bold;
+.shortcut {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  opacity: 0.7;
 }
 </style>

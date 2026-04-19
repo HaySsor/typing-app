@@ -1,1 +1,1 @@
-<template>Stats</template>
+<template></template>

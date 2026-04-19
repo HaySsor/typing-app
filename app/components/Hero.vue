@@ -14,30 +14,43 @@
     </p>
 
     <div class="buttons">
-      <VButton variant="mint" :isButton="false" href="/typing">▶ START GAME</VButton>
-      <VButton variant="cream" :isButton="false" href="/stats">🏆 LEADERBOARD</VButton>
+      <VButton variant="mint" :isButton="false" href="/typing"
+        ><Icon name="pixelarticons:play" color="black" /> START GAME</VButton
+      >
+      <VButton variant="cream" :isButton="false" href="/stats"
+        ><Icon name="pixelarticons:trophy" color="black" /> LEADERBOARD</VButton
+      >
     </div>
 
     <div class="features">
-      <div class="pxbox feature yellow">
-        <div class="feature-title">60s TESTS</div>
-        <div class="feature-body">Classic timed sprints — 15, 30, 60, 120 seconds.</div>
-      </div>
-      <div class="pxbox feature red">
-        <div class="feature-title">CRAB CREW</div>
-        <div class="feature-body">Name your crab. Paint your crab. Race your crab.</div>
-      </div>
-      <div class="pxbox feature mint">
-        <div class="feature-title">TIDE BOARD</div>
-        <div class="feature-body">Climb the leaderboard, one claw-click at a time.</div>
-      </div>
+      <PxBox
+        title="60s TESTS"
+        description="Classic timed sprints — 15, 30, 60, 120 seconds."
+        color="yellow"
+      />
+      <PxBox
+        title="CRAB CREW"
+        description="Name your crab. Paint your crab. Race your crab."
+        color="red"
+      />
+      <PxBox
+        title="TIDE BOARD"
+        description="Climb the leaderboard, one claw-click at a time."
+        color="mint"
+      />
     </div>
 
     <div class="crab-wrap">
       <img src="/logo.png" class="wobble" width="140" height="140" alt="crab" />
-      <div class="pix-dot" style="top: 10px; left: -40px; background: var(--yellow-deep)" />
+      <div
+        class="pix-dot"
+        style="top: 10px; left: -40px; background: var(--yellow-deep)"
+      />
       <div class="pix-dot" style="top: 60px; right: -50px" />
-      <div class="pix-dot" style="bottom: 10px; left: -20px; background: var(--mint-deep)" />
+      <div
+        class="pix-dot"
+        style="bottom: 10px; left: -20px; background: var(--mint-deep)"
+      />
     </div>
 
     <div class="version">
@@ -50,7 +63,6 @@
 
 <style lang="scss" scoped>
 .stage {
-  min-height: calc(100vh - 92px);
   padding: 48px 40px 80px;
   display: flex;
   flex-direction: column;
@@ -85,11 +97,19 @@
   font-size: 64px;
   line-height: 1.15;
   text-align: center;
-  text-shadow: 4px 0 0 var(--red), 8px 4px 0 var(--ink);
+  text-shadow:
+    4px 0 0 var(--red),
+    8px 4px 0 var(--ink);
   color: var(--ink);
 }
-.r { color: var(--red); text-shadow: 4px 0 0 var(--ink); }
-.y { color: var(--yellow-deep); text-shadow: 4px 0 0 var(--ink); }
+.r {
+  color: var(--red);
+  text-shadow: 4px 0 0 var(--ink);
+}
+.y {
+  color: var(--yellow-deep);
+  text-shadow: 4px 0 0 var(--ink);
+}
 
 .subtitle {
   font-family: "VT323", monospace;
@@ -103,8 +123,11 @@
   display: flex;
   gap: 16px;
   margin-top: 12px;
-}
 
+  .iconify {
+    font-size: 24px;
+  }
+}
 
 .features {
   display: flex;
@@ -123,9 +146,18 @@
   padding: 18px;
   width: 260px;
 
-  &.yellow { background: var(--yellow); color: var(--ink); }
-  &.red { background: var(--red); color: #fff; }
-  &.mint { background: var(--mint); color: var(--ink); }
+  &.yellow {
+    background: var(--yellow);
+    color: var(--ink);
+  }
+  &.red {
+    background: var(--red);
+    color: #fff;
+  }
+  &.mint {
+    background: var(--mint);
+    color: var(--ink);
+  }
 }
 .feature-title {
   font-family: "Press Start 2P", monospace;
@@ -147,8 +179,13 @@
   animation: wobble 1.2s steps(2) infinite;
 }
 @keyframes wobble {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  50% { transform: translateY(-6px) rotate(-3deg); }
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(-3deg);
+  }
 }
 .pix-dot {
   position: absolute;
@@ -163,5 +200,7 @@
   color: var(--ink-soft);
   margin-top: 12px;
 }
-.heart { color: var(--red); }
+.heart {
+  color: var(--red);
+}
 </style>

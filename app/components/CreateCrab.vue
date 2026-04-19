@@ -27,7 +27,10 @@
       <!-- RIGHT: controls -->
       <div class="controls">
         <div class="control-group">
-          <div class="control-label">▸ CRAB NAME</div>
+          <div class="control-label">
+            <Icon name="pixelarticons:label" size="24" />
+            CRAB NAME
+          </div>
           <input
             class="pxinput"
             placeholder="NAME..."
@@ -38,7 +41,10 @@
         </div>
 
         <div class="control-group">
-          <div class="control-label">▸ SHELL COLOR</div>
+          <div class="control-label">
+            <Icon name="pixelarticons:chess" size="24" />
+            SHELL COLOR
+          </div>
           <div class="swatches">
             <div
               v-for="c in COLORS"
@@ -53,7 +59,10 @@
         </div>
 
         <div class="control-group">
-          <div class="control-label">▸ TIME LIMIT</div>
+          <div class="control-label">
+            <Icon name="pixelarticons:clock" size="24" />
+            TIME LIMIT
+          </div>
           <div class="time-opts">
             <div
               v-for="t in [15, 30, 60, 120]"
@@ -244,6 +253,9 @@ onUnmounted(() => document.removeEventListener("keydown", handleKeydown));
   font-size: 11px;
   letter-spacing: 1px;
   color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .pxinput {

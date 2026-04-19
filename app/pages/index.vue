@@ -1,8 +1,6 @@
 <template>
-  <div class="app-wrapper">
-    <Hero />
-    <!-- <TypingBox ref="typingBoxRef" :sentence="'Hello, world!'" /> -->
-  </div>
+  <Hero />
+  <!-- <TypingBox ref="typingBoxRef" :sentence="'Hello, world!'" /> -->
 </template>
 
 <script setup lang="ts">

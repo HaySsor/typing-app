@@ -8,7 +8,7 @@
           :width="32"
           :height="32"
         />
-        <div>
+        <div class="player-box">
           <div class="player-label">PLAYER</div>
           <div class="player-name">{{ userStore.crabName || "PLAYER" }}</div>
         </div>
@@ -18,22 +18,15 @@
 
       <div class="tag-strip"><span class="led" /> LIVE</div>
 
-      <div class="chip yellow">
-        <span class="k">WPM</span>
-        <span class="v">{{ liveWpm }}</span>
-      </div>
-      <div class="chip">
-        <span class="k">ERRORS</span>
-        <span class="v">{{ errors }}</span>
-      </div>
-      <div class="chip mint">
-        <span class="k">TIME</span>
-        <span class="v"
-          >{{
-            Math.ceil(store.startTime ? store.elapsedSeconds : store.timeLimit)
-          }}s</span
-        >
-      </div>
+      <ResultChipBox title="WPM" :value="liveWpm" :type="'mint'" />
+      <ResultChipBox title="ERRORS" :value="errors" :type="'red'" />
+      <ResultChipBox
+        title="TIME"
+        :value="
+          Math.ceil(store.startTime ? store.elapsedSeconds : store.timeLimit)
+        "
+        :type="'yellow'"
+      />
     </div>
 
     <div class="timer-row">
@@ -49,7 +42,11 @@
 
     <div class="hint-row">
       <div class="hint-text">
-        {{ store.startTime ? "▸ typing in progress..." : "▸ just start typing to begin the clock" }}
+        {{
+          store.startTime
+            ? "▸ typing in progress..."
+            : "▸ just start typing to begin the clock"
+        }}
       </div>
       <div class="tag-strip"><span class="dot" /> ESC TO QUIT</div>
       <VButton variant="cream" @click="quitGame">QUIT</VButton>
@@ -67,14 +64,17 @@ const store = useTypingStore();
 const userStore = useUserStore();
 
 const handleEsc = (e: KeyboardEvent) => {
-  if (e.key === 'Escape') props.quitGame();
+  if (e.key === "Escape") props.quitGame();
 };
-onMounted(() => window.addEventListener('keydown', handleEsc));
-onUnmounted(() => window.removeEventListener('keydown', handleEsc));
+onMounted(() => window.addEventListener("keydown", handleEsc));
+onUnmounted(() => window.removeEventListener("keydown", handleEsc));
 
 const pctLeft = computed(() => {
   if (!store.startTime) return 100;
-  return Math.max(0, (store.elapsedSeconds / store.timeLimit) * 100);
+  return Math.max(
+    0,
+    ((store.elapsedSeconds - 1) / (store.timeLimit - 1)) * 100,
+  );
 });
 
 const timerClass = computed(() => {
@@ -110,9 +110,15 @@ const errors = computed(() => {
 .top-row {
   display: flex;
   gap: 20px;
-  align-items: center;
+  align-items: flex-end;
   width: 100%;
   max-width: 1100px;
+}
+
+.player-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .player-info {
@@ -165,38 +171,6 @@ const errors = computed(() => {
   display: inline-block;
 }
 
-.chip {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 14px 18px;
-  background: #fff;
-  border: var(--px) solid var(--ink);
-  box-shadow: var(--px) var(--px) 0 var(--ink);
-
-  .k {
-    font-family: "Press Start 2P", monospace;
-    font-size: 10px;
-    letter-spacing: 1px;
-  }
-  .v {
-    font-family: "Press Start 2P", monospace;
-    font-size: 22px;
-  }
-
-  &.mint {
-    background: var(--mint);
-  }
-  &.yellow {
-    background: var(--yellow);
-  }
-  &.red {
-    background: var(--red);
-    color: #fff;
-  }
-}
-
 .timer-row {
   width: 100%;
   max-width: 1100px;
@@ -218,7 +192,7 @@ const errors = computed(() => {
     var(--mint) 0 8px,
     var(--mint-deep) 8px 16px
   );
-  transition: width 0.95s linear;
+  transition: width 1s linear;
 
   &.warn {
     background: repeating-linear-gradient(
